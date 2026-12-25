@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>看得见的梯度下降 · Gradient Descent Playground</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="script.js"></script>
+</head>
+<body>
+<!-- 页面导航与实验目标 -->
+<header><div class="wrap bar">
+<strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#5056eb"/><path d="M6 9 Q17 41 28 9" fill="none" stroke="white" stroke-width="2.5"/><circle cx="23" cy="20" r="4" fill="#baf4fa" stroke="#5056eb"/></svg>Gradient Descent Playground</strong>
+<nav aria-label="学习章节">
+<a href="#intro">入门导学</a><a href="#lab">交互演示</a><a href="#theory">原理推导</a><a href="#compare">对照实验</a><a href="#quiz">随堂练习</a>
+</nav></div></header>
+<main class="wrap">
+<noscript>请开启 JavaScript 后刷新页面。</noscript>
+<p id="error" role="alert" hidden></p>
+<!-- 第一屏让学习者手动调整权重，先认识预测与误差，再学求导。 -->
+<article id="intro">
+<section class="hero">
+<small>人工智能与神经网络　 /　 优化算法</small>
+<h1>看得见的梯度下降</h1>
+<p>学习率对神经网络训练过程的影响</p>
+<canvas id="art" aria-hidden="true"></canvas>
+</section>
+<div class="introGrid">
+<section class="story">
+<small>从一个预测任务开始</small>
+<h2>神经网络是怎么学会预测的？</h2>
+<p>假设用面积预测房价。面积是输入 x，真实成交价是目标 y。最简单的模型用面积乘一个待估计的单价，得到预测值 ŷ。这个需要从数据中学出来的系数叫<b>权重 w</b>。</p>
+<p>神经网络由许多计算单元组成，每个单元叫神经元。我们先看一个只做乘法的神经元。训练它要反复做三件事。</p>
+<ol class="steps">
+<li><b>用当前权重做预测</b><br>例如面积为 80 平方米，估计单价为每平方米 2 万元，预测总价就是 160 万元。</li>
+<li><b>用损失衡量偏差</b><br>假设成交价为 150 万元，预测高了 10 万元。以万元为单位，误差平方等于 100。取平方还能避免多个样本的正负误差相互抵消。</li>
+<li><b>根据梯度调整权重</b><br>这里应调低估计单价。梯度帮助判断调整方向，学习率 η 控制调整幅度。每更新一次权重，叫一次迭代。</li>
+</ol>
+</section>
+<section class="try">
+<small>动手试一试</small><h2>两个相反的权重，损失会相同吗？</h2>
+<p>换成一个方便画图的任务。设输入 x = 1，目标 y = 0，输出 ŷ = wx，不额外加常数（偏置）。拖动权重，试试 4、−4 和 0。</p>
+<div class="flow">
+<div>输入 x<b>1</b></div><span>×</span><div>权重 w<b id="sampleW"></b></div><span>→</span><div>预测 ŷ<b id="sampleY"></b></div><span>→</span><div>损失 L<b id="sampleL"></b></div>
+</div>
+<label for="sample">手动调节权重 <output id="sampleValue"></output></label>
+<input id="sample" type="range" min="-5" max="5" step="0.1" value="4">
+<div class="ends"><span>−5</span><span>0</span><span>5</span></div>
+<div class="eq" id="sampleEq"></div>
+<p id="sampleAdvice" aria-live="polite"></p>
+<button class="primary" id="trySample">带着这个权重去演示 →</button>
+</section>
+</div>
+</article>
+<!-- 交互演示共享已完成的迭代状态，离开本屏时自动暂停。 -->
+<article id="lab" hidden>
+<div class="chapter"><h1>梯度下降实验室</h1><span>改变学习率，观察每一步的方向和距离。</span><a href="#theory">为什么这样更新？ →</a></div>
+<div class="grid">
+<section>
+<h2>参数控制</h2>
+<label>学习率 η <input id="eta" type="number" min="0.01" max="1.2" step="0.01" value="0.1"></label>
+<input aria-label="学习率" id="rate" type="range" min="0.01" max="1.2" step="0.01" value="0.1">
+<!-- 色带与滑块共用学习率的线性刻度 -->
+<div class="ruler" aria-hidden="true"><span></span><b></b><em id="pointer"></em></div>
+<div class="scale"><span>0.01</span><b>0.5</b><b>1</b><span>1.2</span></div>
+<div id="presets" class="choices"></div>
+<label>初始参数 w₀ <input id="initial" type="number" min="-5" max="5" step="0.1" value="4"></label>
+<input aria-label="初始参数" id="start" type="range" min="-5" max="5" step="0.1" value="4">
+<div class="ends"><span>−5</span>5</div>
+<h3>动画速度</h3>
+<div id="speed" class="choices"></div>
+<hr>
+<div class="buttons">
+<button class="primary" id="play">▶　开始运行</button><button id="pause">Ⅱ　暂停运行</button>
+<button id="step">▷|　单步执行</button><button id="reset">↺　重置</button>
+</div>
+<p id="notice" role="status">先点「单步执行」，再连续运行。</p>
+</section>
+<section class="plots">
+<h2>梯度下降过程 <span class="tag">L(w) = w²</span></h2>
+<div class="keys"><span>● 当前</span><span class="future">◎ 下一步</span><label><input type="checkbox" id="line" checked>切线</label><label><input type="checkbox" id="dots" checked>历史轨迹</label></div>
+<canvas id="curve" aria-label="参数与损失的抛物线">请使用支持 Canvas 的浏览器。</canvas>
+<div id="direction"></div><hr>
+<h2>损失随迭代变化</h2>
+<canvas id="loss" aria-label="每一步的损失值"></canvas>
+</section>
+<section>
+<h2>实时计算</h2>
+<div id="status"></div>
+<dl id="metrics"></dl>
+<div class="math"><b>下一步怎么算？</b><div id="formula"></div></div>
+<p>参数倍率 q = 1 − 2η，仅适用于 L(w) = w²。</p>
+</section>
+</div>
+<p class="hint">使用指引　先单步，再连续运行。色带在 0.5 和 1 处分界，颜色对应右侧收敛类型。暂停后悬停在图中的点上可查数值。每一步都由浏览器计算，球的连续运动只表示过渡，即使经过零点也不代表该步停在零点。</p>
+</article>
+<!-- 推导分成四个小节。每节先解释直觉，再代入数字。 -->
+<article id="theory" hidden>
+<div class="chapter"><h1>从预测误差到收敛条件</h1><span>一边推导，一边调整右侧参数验证你的想法。</span></div>
+<section class="lesson">
+<div id="lessonTabs" class="tabs">
+<button>01　损失与梯度</button><button>02　一次更新</button><button>03　收敛条件</button><button>04　真实网络</button>
+</div>
+<div class="study"><div id="lessons">
+<div>
+<h2>为什么要看斜率？</h2>
+<p>把权重 w 画在横轴，把损失 L 画在纵轴。左右移动代表改变权重，曲线的高度代表预测有多差。我们要找的是让曲线最低的权重。</p>
+<div class="eq">ŷ = wx　　 L(w) = (ŷ − y)²<br>当 x = 1，y = 0 时，L(w) = w²</div>
+<p>当 w 取 4 或 −4，损失都是 16。只看损失，你不知道该往左还是往右。可以把权重向右移动很小的一段 h，看看损失怎样变化。</p>
+<div class="eq">
+<math display="block"><mfrac><mrow><mi>L</mi><mo>(</mo><mi>w</mi><mo>+</mo><mi>h</mi><mo>)</mo><mo>−</mo><mi>L</mi><mo>(</mo><mi>w</mi><mo>)</mo></mrow><mi>h</mi></mfrac><mo>=</mo><mfrac><mrow><msup><mrow><mo>(</mo><mi>w</mi><mo>+</mo><mi>h</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mi>w</mi><mn>2</mn></msup></mrow><mi>h</mi></mfrac><mo>=</mo><mn>2</mn><mi>w</mi><mo>+</mo><mi>h</mi></math>
+</div>
+<p>让 h 趋近于 0，就得到切线斜率 L′(w) = 2w。在一维里，这个导数就是梯度。w = 4 时斜率为 8，往左一点会降低损失。w = −4 时斜率为 −8，往右一点才会降低损失。</p>
+<aside>连接两个点的直线叫割线。把右边的间距 h 调小，观察橙色割线怎样靠近绿色切线。</aside>
+</div>
+<div hidden>
+<h2>沿着下降方向，一次应该走多远？</h2>
+<p>用 t 记录已更新的次数，w₀ 是初始权重。梯度给出局部上升方向，因此更新时要减去梯度乘以正的学习率 η。η 读作“艾塔”。</p>
+<div class="eq">Δw = −η L′(w<sub>t</sub>)<br>w<sub>t+1</sub> = w<sub>t</sub> + Δw = w<sub>t</sub> − η · 2w<sub>t</sub></div>
+<h3>一起手算第一步</h3>
+<p>令 w₀ = 4，η = 0.1。当前损失为 16，梯度为 8。更新量 Δw = −0.1 × 8 = −0.8，负号表示向左。</p>
+<div class="eq">w₁ = 4 − 0.8 = 3.2<br>L(w₁) = 3.2² = 10.24</div>
+<p>下一步要在新位置重算梯度。这时梯度变成 6.4，即使学习率仍是 0.1，步长也从 0.8 缩短到 0.64。</p>
+<aside>学习率控制梯度的缩放比例。动画倍速只影响播放时间，不改变每一步算出来的值。</aside>
+</div>
+<div hidden>
+<h2>为什么跨过零点后，有时仍能收敛？</h2>
+<p>收敛到最优点，指反复更新后权重越来越接近 0，或直接到达 0。固定学习率后，每一步都把参数乘上同一个数 q。</p>
+<div class="eq">q = 1 − 2η　　 w<sub>t+1</sub> = q w<sub>t</sub><br>w<sub>t</sub> = q<sup>t</sup> w₀　　 L<sub>t+1</sub> = q² L<sub>t</sub></div>
+<p>q 的符号决定是否换边，|q| 决定到零点的距离如何变化。对于非零初值，只有 |q| 小于 1 才能收敛到零。</p>
+<div class="eq">|1 − 2η| &lt; 1<br>⇔　−1 &lt; 1 − 2η &lt; 1<br>⇔　−2 &lt; −2η &lt; 0<br>⇔　<b>0 &lt; η &lt; 1</b></div>
+<p>最后一步除以负数 −2，不等号方向反转。η 小于 0.5 且为正时从同侧靠近，等于 0.5 时一步到零，介于 0.5 和 1 时左右交替靠近。η = 1 时等幅震荡，η 大于 1 时震荡发散。</p>
+<aside>试试 η = 0.2 与 0.8。一个始终在零点右侧，一个左右交替，为什么每一步的损失完全相同？</aside>
+</div>
+<div hidden>
+<h2>能把这里的最佳学习率直接用于深度网络吗？</h2>
+<p>先把损失曲线变陡。如果改用 L(w) = 2w²，同样在 w = 4 处，梯度会从 8 变成 16。同一个学习率会让权重走两倍远。</p>
+<div class="eq">L(w) = aw²，a &gt; 0<br>w<sub>t+1</sub> = (1 − 2aη) w<sub>t</sub><br>收敛到零的条件为 0 &lt; η &lt; 1/a（w₀ ≠ 0）</div>
+<p>取 a = 2，原来一步到零的 η = 0.5 会导致等幅震荡。这个例子说明，稳定的学习率与损失曲面的弯曲程度有关。</p>
+<h3>从一个权重到很多权重</h3>
+<p>真实网络依次用多层参数计算预测，这叫前向传播。训练时通常先对一批样本的损失求平均，再通过反向传播，使用链式法则算出每个参数的偏导数。它们共同构成梯度，优化器据此更新参数。</p>
+<p>多个方向的曲率可能不同，损失曲面还可能存在局部低点或鞍点。分批训练也可能让损失短时上升。这里的阈值只适用于本页的一维例子。</p>
+<aside>训练损失下降只说明模型对当前训练数据拟合得更好。要判断它能否预测新样本，还需要独立验证数据。</aside>
+</div>
+</div>
+<!-- 四节共用一块实验画布，控制项与当前推导配对。 -->
+<div class="sketch">
+<div class="actions"><small>边学边试</small><button id="restoreSketch">↺ 还原</button></div>
+<h3 id="task"></h3>
+<canvas id="proof" aria-label="原理推导互动图"></canvas>
+<div id="proofKey"></div>
+<label for="dial"><span id="quantity"></span><output id="amount"></output></label>
+<input id="dial" type="range">
+<div class="ends"><span id="minimum"></span><span id="maximum"></span></div>
+<div id="shortcuts" class="tabs"></div>
+<div id="insight"><b id="substitute"></b><p id="explain"></p></div>
+</div></div>
+<div class="actions"><button id="prevLesson">← 上一节</button><button id="nextLesson" class="primary">下一节 →</button></div>
+</section>
+</article>
+<!-- 对照实验同时提供共用坐标轴与独立坐标轴两种读法。 -->
+<article id="compare" hidden>
+<div class="chapter"><h1>学习率对照实验</h1><span>固定 w₀ = 4，五组同步更新 20 次。</span><button class="primary" id="run">运行对照实验 →</button></div>
+<section>
+<div id="prompt">
+<small>先预测，再验证</small>
+<h2>从同一个位置出发，谁能最快到达零点？</h2>
+<p>选一组作为你的预测，然后运行实验。每组的起点都是 w₀ = 4，损失都是 16，只有学习率不同。</p>
+<div id="bets"></div>
+<p id="guess" role="status">也可以直接运行，拖动时间轴逐步查看结果。</p></div>
+<div id="results" hidden>
+<div class="transport">
+<button id="race" class="primary">暂停</button>
+<button id="rewind" aria-label="上一步">−1</button>
+<button id="advance" aria-label="下一步">+1</button>
+<input type="range" id="timeline" min="0" max="20" step="1" value="0" aria-label="对照实验迭代次数">
+<output id="clock" for="timeline"></output>
+<button id="finish">查看终点</button>
+</div>
+<div class="actions"><div class="tabs"><button id="overlay">叠加对比</button><button id="split">独立分图</button></div>
+<span id="viewInfo"></span></div>
+<div id="combined">
+<div class="keys" id="legend"></div>
+<div class="pair"><canvas id="params" aria-label="各组参数对比"></canvas><canvas id="costs" aria-label="各组损失对比"></canvas></div>
+</div>
+<div id="groups" hidden></div>
+<div class="scroll"><table><thead><tr><th>组别</th><th>学习率 η</th><th>初值 w₀</th><th>参数倍率 q</th><th>损失倍率 q²</th><th id="weightCol"></th><th id="lossCol"></th><th>收敛类型</th></tr></thead><tbody id="rows"></tbody></table></div>
+<aside id="finding"></aside>
+</div></section></article>
+<article id="quiz" hidden>
+<div class="chapter"><h1>随堂练习</h1><span>先预测，再到演示页验证。答错可以重试。</span><b id="score" aria-live="polite"></b></div>
+<div id="questions"></div>
+</article>
+<footer><a id="back"></a><span id="pageNumber"></span><a id="forward"></a></footer>
+</main>
+<div id="tip" hidden></div>
+</body></html>

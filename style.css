@@ -1,0 +1,214 @@
+/* 统一颜色与字体，数字等宽便于跟踪更新 */
+*{box-sizing:border-box}
+:root{--ink:#192a4d;--muted:#576987;--blue:#5056eb;--edge:#e0e6f2}
+body{margin:0;background:#f4f7fc;color:var(--ink);font:14px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1390px,94%);margin:auto}
+header,section{background:white;border:1px solid var(--edge)}
+.bar,strong,nav,h2,label,.ends,.choices,.keys,dl div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bar{padding:15px 0}strong{font-size:17px;letter-spacing:-.4px}
+nav{gap:6px}a{text-decoration:none;color:var(--muted)}a:hover,small,.keys span{color:var(--blue)}
+section{padding:19px;border-radius:18px;box-shadow:0 5px 18px #223b7206;scroll-margin-top:15px}
+
+.hero{background:linear-gradient(110deg,#ebefff,#f1f5ff 55%,#e1e6ff);position:relative;overflow:hidden;padding:21px 30px}
+#art{position:absolute;right:0;top:0;width:38%;height:100%}
+small{font-weight:600;letter-spacing:1px}
+h1{font-size:clamp(25px,2.5vw,38px);margin:3px 0;letter-spacing:1px}
+p,.ends,details{color:var(--muted)}p{margin:12px 0 0}.hero p{margin:0}
+.grid{display:grid;grid-template-columns: minmax(250px,23%) 1fr minmax(295px,25%);gap:16px}
+.grid section{min-width:0}
+h2{font-size:18px;margin:0;justify-content:flex-start;gap:10px}
+i,.tag,.math,.eq,#status{background:#f0f2ff;border-radius:10px;padding:13px;color:#4149bd}
+i,.tag{padding:3px 8px;font:600 13px/1.65 system-ui}.tag{margin-left:auto}
+h3,label{margin:15px 0 6px;font-size:15px;font-weight:600}
+input,button{accent-color:var(--blue);font:inherit;cursor:pointer}
+input[type=number],button{border:1px solid #d6deef;border-radius:9px;background:white;color:var(--ink);padding:8px}
+input[type=number]{width:82px;padding:5px;color:var(--blue);text-align:center}
+input[type=range]{width:100%;margin:6px 0;display:block}
+.ends,.hint,#notice,.grid p,.keys label,.keys{font-size:13px;font-weight:400}
+.choices{gap:4px;margin-top:10px}
+.choices button{flex:1;padding:7px 0;font-size:13px}
+button:hover:enabled,button[aria-pressed=true]{background:#eceeff;border-color:var(--blue);color:var(--blue)}
+button:disabled{opacity:.48;cursor:default}
+hr{border:0;border-top:1px solid var(--edge);margin:13px 0}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.buttons button{padding:10px 0;font-size:13px}
+.primary{background:var(--blue);color:white;border-color:var(--blue)}
+.keys{justify-content:flex-start;gap:10px;flex-wrap:wrap;margin:6px 0;color:var(--muted)}
+.keys label{margin:0;gap:2px;cursor:pointer}
+canvas{width:100%;display:block;height:clamp(130px,18vh,215px)}
+#curve{height:clamp(210px,31vh,350px)}
+#status{background:#e6f8f3;color:#10735b;margin-top:16px;font-size:13px}
+
+#status b{display:block;font-size:15px}
+dl div{padding:4px 0;border-bottom:1px solid #edf0f7}
+dd{margin:0;font:bold 17px system-ui}
+.math,.eq{line-height:1.95;overflow-wrap:anywhere}
+#formula,.eq{font:17px/1.7 Georgia,serif;margin-top:6px}
+.hint{padding:0 10px}
+#run{font-size:14px;padding:9px 14px}
+.scroll{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse}
+td,th{text-align:left;border-bottom:1px solid var(--edge);padding:10px}
+.group{display:grid;grid-template-columns:90px 1fr 1fr;align-items:center;gap:14px;margin:16px 0}
+.group div{min-width:0}.group canvas{height:122px}
+/* 章节切换与阅读布局 */
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #878aff;outline-offset:3px}
+button{transition:background .15s}
+nav a{padding:7px 13px;border-radius:9px;font-weight:550}
+nav a[aria-current]{color:#393bc4;background:#eaeefd}
+.bar{padding:11px 0}
+article{margin:18px 0 0}
+footer,.chapter,.actions,.tabs,.flow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+footer{justify-content:space-between;margin:20px 0 28px;font-size:13px;color:var(--muted)}
+footer a,.chapter a{font-weight:600;color:#4047cb}
+.chapter{margin-bottom:16px;color:var(--muted)}
+.chapter h1{font-size:23px;color:var(--ink);margin:0}
+.chapter :last-child{margin-left:auto}
+.introGrid,.pair,#questions{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.introGrid section{padding:24px 28px}
+.introGrid h2,.lesson h2{font-size:21px;margin:6px 0}
+.story p,.try p,.lesson p,.lesson aside{font-size:15px;line-height:1.85}
+.steps{list-style:none;counter-reset:step;padding:0;margin:14px 0 0}
+.steps li{counter-increment:step;position:relative;padding-left:43px;margin-top:14px;color:var(--muted)}
+.steps b,.story b{color:var(--ink)}
+.steps li:before{content:counter(step);position:absolute;left:0;top:3px;border-radius:50%;width:30px;line-height:30px;text-align:center;color:var(--blue);background:#eff1ff;font-weight:bold}
+.flow{flex-wrap:nowrap;color:var(--muted);margin:22px 0;gap:7px}
+.flow div{flex:1;background:#f3f5fe;border-radius:12px;text-align:center;font-size:13px;padding:10px 0}
+.flow b{display:block;color:#454bcf;font:600 21px/1.45 system-ui}
+.flow div:last-child{background:#e4f8f4}.flow div:last-child b{color:#067a68}
+#sampleValue{color:var(--blue)}#trySample{margin-top:14px}
+.eq{text-align:center;font-size:19px;margin:15px 0}
+math{font-size:1.05em}
+.primary{padding:9px 15px;font-weight:550}
+.actions{justify-content:space-between}
+.tabs{gap:6px}.tabs button{padding:7px 13px}
+.lesson{max-width:960px;margin:auto;padding:24px 4%}
+.lesson .tabs{justify-content:center;margin-bottom:20px}
+.lesson .actions{margin-top:24px}
+aside{color:#135c59;background:#ecf9f6;padding:12px 16px;border-radius:10px;margin-top:15px}
+/* 色带标记位置按 (η - 0.01) / 1.19 换算，滑块两端留出手柄半径 */
+.ruler,.scale{margin:0 8px;position:relative}
+.ruler{height:7px;background:linear-gradient(to right,#18a88b 41.176%,#9361e8 41.176% 83.193%,#df5656 83.193%);border-radius:5px;margin-top:11px}
+.ruler span,.ruler b,.ruler em,.scale b{position:absolute;transform:translateX(-50%)}
+.ruler span,.ruler b{top:-3px;width:5px;height:13px;background:#2563eb;border-radius:2px;box-shadow:0 0 0 1px white}
+.ruler b{background:#e28717}
+.ruler span,.scale b:first-of-type{left:41.176%}.ruler b,.scale b:last-of-type{left:83.193%}
+.ruler em{top:-4px;width:3px;background:#142442;height:15px;box-shadow:0 0 0 1px white;border-radius:3px}
+.scale{display:flex;justify-content:space-between;margin-top:4px;font-size:12px;color:var(--muted)}
+#status{margin-top:10px;padding:10px 13px}
+#status[data-mode="1"]{background:#eaf2ff;color:#1f54b6}
+#status[data-mode="2"]{background:#f4edff;color:#7037b0}
+#status[data-mode="3"]{background:#fff3de;color:#94470b}
+#status[data-mode="4"],#error{background:#fff0ef;color:#b12d32}
+#metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:12px 0}
+#metrics div{display:block}dt{font-size:12px;color:var(--muted)}dd{font-size:16px}
+#direction{color:#7136ba;background:#f7f4ff;text-align:center;padding:5px;border-radius:7px;font-size:13px}
+.keys .future{color:#803dbf}.keys label{display:inline-flex}
+#tip{position:fixed;pointer-events:none;border-radius:9px;background:#192a4df5;color:white;padding:9px 13px;white-space:pre;z-index:5;font-size:13px}
+#viewInfo,#legend{color:var(--muted);font-size:13px}
+#legend{margin:16px 0}#legend label{font-size:14px;font-weight:600;cursor:pointer}
+.pair canvas{min-width:0;height:225px}
+.scroll{margin-top:14px}
+th{background:#f4f6fb}
+#questions{grid-template-columns:repeat(3,1fr)}
+#questions section{display:flex;flex-direction:column;gap:10px}
+#questions h2{line-height:1.5;min-height:54px}
+#questions p{margin:0 0 6px}
+.option{text-align:left;padding:11px 12px}
+button.right{background:#edfff6;color:#077855;border-color:#4dbb9a}
+button.wrong{color:#ac3232;background:#fff3f2;border-color:#e39090}
+.answer{margin-top:auto;padding-top:8px}
+.answer button{color:var(--blue);font-size:13px}
+#score{color:var(--blue)}
+/* 在笔记本上保持核心按钮可见，窄屏允许自然滚动 */
+@media(max-height:800px) and (min-width:1051px){
+article{margin-top:10px}.chapter{margin-bottom:9px}.grid section{padding:14px 16px}
+.grid h3,.grid label{margin-top:10px}.keys label{margin:0}
+#metrics{gap:2px 12px;margin:6px 0}.math{padding:8px 12px}
+#formula{font-size:16px;line-height:1.5}.grid p{margin-top:6px}
+}
+@media(max-width:1050px){
+.grid{grid-template-columns:265px 1fr}.grid section:last-child{grid-column:1/-1}
+#metrics{grid-template-columns:repeat(3,1fr)}
+nav a{padding:6px 8px}section,.introGrid section{padding:16px}
+#art{width:32%}#questions{grid-template-columns:1fr}#questions h2{min-height:0}}
+@media(max-width:850px){
+.bar{flex-direction:column}nav{gap:2px;font-size:13px}nav a{padding:6px 5px}
+.introGrid,.grid,.group,.pair{grid-template-columns:minmax(0,1fr)}#art{display:none}
+.hero{padding:18px}.keys{gap:8px}h2{flex-wrap:wrap}
+strong{font-size:15px}#curve{height:235px}
+.chapter span{display:none}.chapter h1{font-size:19px}.chapter{gap:4px}
+.eq{font-size:16px}.tabs button{font-size:13px;padding:6px 8px}
+}
+@media(max-width:450px){
+nav{font-size:12px;gap:0}nav a{padding:6px 4px}#metrics{grid-template-columns:1fr 1fr}
+.flow{gap:3px}.flow div{font-size:12px}.flow b{font-size:16px}
+}
+
+/* 同屏看推导和数值实验，窄屏时保留完整推导 */
+.lesson{max-width:none;padding:18px 22px}
+.study{display:grid;grid-template-columns:1.16fr 1fr;gap:26px;align-items:start}
+.study>div{min-width:0}
+.lesson #lessonTabs{background:#f4f6fc;border-radius:12px;padding:5px;gap:4px;margin-bottom:18px}
+#lessonTabs button{flex:1;background:transparent;border-color:transparent;color:#536583;white-space:nowrap}
+#lessonTabs button[aria-pressed=true]{background:white;box-shadow:0 2px 6px #192a4d14;color:#4248d2;font-weight:600}
+#lessons p,#lessons aside{font-size:14px;line-height:1.75;margin-top:10px}
+#lessons .eq{font-size:17px;margin:10px 0;padding:10px}
+#lessons h2{margin:0;font-size:20px}
+.sketch{background:linear-gradient(150deg,#f4f6ff,#f7fafc);border-radius:14px;border:1px solid #e4e9fa;padding:13px 18px}
+.sketch .actions{margin:0}
+#restoreSketch{color:#515cc4;background:transparent;padding:2px 8px;font-size:13px}
+.sketch h3{margin:6px 0;font-size:16px}
+.sketch canvas{height:clamp(165px,24vh,264px);background:white;border-radius:10px}
+#proofKey{display:flex;justify-content:center;gap:14px;font-size:13px;margin:6px 0}
+.sketch label{margin:8px 0 0;font-size:14px}
+#amount{color:var(--blue);font-weight:650}
+#shortcuts{justify-content:flex-start;margin:8px 0}
+#shortcuts button{font-size:13px;padding:5px 10px}
+#insight{background:white;padding:10px 12px;border-radius:10px;border:1px solid var(--edge)}
+#substitute{color:#4248bf;font:600 16px/1.5 Georgia,serif}
+#insight p{font-size:14px;margin:3px 0 0;line-height:1.55}
+#prompt{padding:clamp(16px,5vw,62px) 4%;text-align:center}
+#prompt h2{justify-content:center;font-size:clamp(19px,2vw,28px);margin-top:8px}
+#bets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:28px auto;max-width:860px}
+#bets button{display:grid;justify-items:center;gap:10px;padding:22px 5px;font-size:16px;font-weight:600}
+#bets b{border-radius:50%;background:var(--group);color:white;width:34px;line-height:34px}
+#guess{color:#444ab9}
+.transport{background:#f2f5ff;display:flex;align-items:center;gap:9px;border-radius:12px;padding:9px 12px;margin-bottom:12px}
+.transport button{white-space:nowrap;padding:6px 11px}
+#race{min-width:80px}
+#timeline{flex:1;min-width:40px}
+#clock{min-width:91px;text-align:center;font-weight:600;color:#4047bc}
+#compare #legend{margin:10px 0}
+#compare .pair{margin-top:8px}
+#compare .pair canvas{height:clamp(160px,23vh,245px)}
+#compare canvas{cursor:crosshair}
+#compare td,#compare th{padding:7px 10px;text-align:right}
+#compare td:first-child,#compare th:first-child{text-align:left;font-weight:650}
+#compare td:nth-child(6),#compare td:nth-child(7){color:#4147c2;background:#f6f7ff;font-weight:600}
+#compare tbody tr:hover{background:#f4f7fc}
+#compare #finding{margin-top:10px;padding:10px 12px}
+@media(prefers-reduced-motion:no-preference){
+  #lessons>div:not([hidden]),#results:not([hidden]){animation:reveal .24s ease-out}
+  @keyframes reveal{from{transform:translateY(5px)}to{transform:none}}
+  #bets button{transition:transform .17s}#bets button:hover{transform:translateY(-4px)}
+}
+@media(max-width:950px){
+ .study{grid-template-columns:1fr;gap:16px}
+ .sketch{padding:12px}
+ #lessonTabs button{flex-basis:42%}
+ .lesson{padding:14px}
+ #bets{grid-template-columns:repeat(3,1fr);gap:8px}
+}
+@media(max-width:650px){
+ .transport{flex-wrap:wrap;gap:5px;padding:7px}
+ #timeline{flex-basis:100%;order:2}
+ #clock{min-width:70px;font-size:12px}
+ .transport button{padding:5px 6px;font-size:12px}
+ #race{min-width:54px}
+ #bets{grid-template-columns:repeat(2,1fr)}
+ #proofKey{gap:6px;flex-wrap:wrap}
+}
+/* 分式完整保留在公式框内 */
+#lessons .eq{overflow-x:auto}
+@media(max-width:420px){#lessons .eq{font-size:15px;padding:9px 3px}}
